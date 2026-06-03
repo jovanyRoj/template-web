@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
@@ -8,6 +8,13 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
 <title>E&A Electrical Solutions — Edmond, Oklahoma</title>
+<!-- Detect JS immediately, before any rendering -->
+<script>document.documentElement.classList.replace('no-js','js');</script>
+<!-- Fallback: if JS is blocked, show everything immediately -->
+<noscript><style>
+  #loader{display:none!important}
+  .rv,.rvl,.rvr,.ha{opacity:1!important;transform:none!important;transition:none!important}
+</style></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com"/>
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet"/>
@@ -125,15 +132,15 @@ button { font-family:inherit; }
 }
 
 /* ════════════════════════════════════════════════════
-   SCROLL REVEAL
+   SCROLL REVEAL — only active when JS is present
 ════════════════════════════════════════════════════ */
-.rv  { opacity:0; transform:translateY(32px); transition:opacity .8s var(--eout), transform .8s var(--eout); }
-.rvl { opacity:0; transform:translateX(-28px); transition:opacity .8s var(--eout), transform .8s var(--eout); }
-.rvr { opacity:0; transform:translateX(28px);  transition:opacity .8s var(--eout), transform .8s var(--eout); }
+.js .rv  { opacity:0; transform:translateY(32px); transition:opacity .8s var(--eout), transform .8s var(--eout); }
+.js .rvl { opacity:0; transform:translateX(-28px); transition:opacity .8s var(--eout), transform .8s var(--eout); }
+.js .rvr { opacity:0; transform:translateX(28px);  transition:opacity .8s var(--eout), transform .8s var(--eout); }
 .rv.in,.rvl.in,.rvr.in { opacity:1; transform:none; }
 .d1{transition-delay:.06s}.d2{transition-delay:.13s}.d3{transition-delay:.2s}
 .d4{transition-delay:.27s}.d5{transition-delay:.34s}.d6{transition-delay:.41s}
-.ha { opacity:0; transform:translateY(18px); transition:opacity .7s var(--eout), transform .7s var(--eout); }
+.js .ha { opacity:0; transform:translateY(18px); transition:opacity .7s var(--eout), transform .7s var(--eout); }
 .ha.show { opacity:1; transform:none; }
 
 /* ════════════════════════════════════════════════════
@@ -150,15 +157,21 @@ button { font-family:inherit; }
 }
 
 /* ════════════════════════════════════════════════════
-   LOADER
+   LOADER — only shown when JS is available
 ════════════════════════════════════════════════════ */
 #loader {
-  position:fixed; inset:0; z-index:9999;
+  display:none; /* hidden by default (no-JS fallback) */
+}
+.js #loader {
+  position:fixed; top:0; left:0; right:0; bottom:0; z-index:9999;
   background:var(--bg-root);
   display:flex; align-items:center; justify-content:center;
   transition:opacity .8s var(--ease), visibility .8s;
+  /* CSS safety net: auto-dismiss after 4s even if JS stalls */
+  animation:loaderSafety 0.01s 4s forwards;
 }
-#loader.out { opacity:0; visibility:hidden; pointer-events:none; }
+@keyframes loaderSafety { to { opacity:0; visibility:hidden; pointer-events:none; } }
+.js #loader.out { opacity:0; visibility:hidden; pointer-events:none; animation:none; }
 .lcard {
   display:flex; flex-direction:column; align-items:center; gap:22px;
   padding:clamp(32px,6vw,60px) clamp(32px,8vw,80px);
@@ -1564,14 +1577,15 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a) {
 var loader = document.getElementById('loader');
 function revealHero() {
   document.querySelectorAll('.ha').forEach(function(el, i) {
-    setTimeout(function() { el.classList.add('show'); }, i * 130);
+    setTimeout(function() { el.classList.add('show'); }, i * 120);
   });
 }
 function hideLoader() {
-  loader.classList.add('out');
-  setTimeout(revealHero, 600);
+  if (loader) loader.classList.add('out');
+  setTimeout(revealHero, 500);
 }
-setTimeout(hideLoader, 2400);
+/* Dismiss loader faster so preview feels instant */
+setTimeout(hideLoader, 1800);
 
 /* ── Nav pinning + active links + float CTA ── */
 var nav  = document.getElementById('nav');
